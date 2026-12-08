@@ -23,6 +23,7 @@ namespace App\Services\CustomersList;
 final class FailureSubcategories
 {
     public const COLUMN = 'FAILURE_SUBCATEGORY';
+    public const CACHE_TAG = 'failure1';
 
     public const ALWAYS_LATE   = 'ALWAYS_LATE';
     public const NEVER_PAID    = 'NEVER_PAID';

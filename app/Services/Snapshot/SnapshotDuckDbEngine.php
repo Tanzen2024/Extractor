@@ -80,8 +80,14 @@ final class SnapshotDuckDbEngine implements SnapshotQueryEngine
             . ', ' . self::translated('SEGMENT_RFM_2', PrepaidSegmentations::LEGACY);
 
         if ($this->indexHasFailure) {
-            return "(SELECT * REPLACE ({$translated}) FROM " . SnapshotIndex::TABLE . ')';
-        }
+		    $failureNormalized = "TRIM(COALESCE("
+			            . FailureSubcategories::COLUMN
+				            . ", '')) AS "
+					            . FailureSubcategories::COLUMN;
+
+		        return "(SELECT * REPLACE ({$translated}, {$failureNormalized}) FROM "
+				        . SnapshotIndex::TABLE . ')';
+	}
 
         $failure = '';
         foreach (FailureSubcategories::LEGACY as $from => $to) {

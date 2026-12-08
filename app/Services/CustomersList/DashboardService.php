@@ -100,7 +100,15 @@ class DashboardService
     {
         // PrepaidRecency::CACHE_TAG: an answer cached before the recency chart
         // existed (other shape) is never served after the upgrade.
-        return $this->remember('stats_' . PrepaidRecency::CACHE_TAG . '_' . $criteria->cacheKey(), $fresh, function () use ($criteria, $fresh): array {
+	    return $this->remember(
+		        'stats_'
+			    . PrepaidRecency::CACHE_TAG
+			        . '_'
+				    . FailureSubcategories::CACHE_TAG
+				        . '_'
+					    . $criteria->cacheKey(),
+					        $fresh,
+						    function () use ($criteria, $fresh): array {
             // "% du total" of Total clients / Clients actifs / NUI corrects is
             // taken against the unfiltered reference, not the filtered total.
             // Contacts (and the non-displayed cards) keep the filtered total.

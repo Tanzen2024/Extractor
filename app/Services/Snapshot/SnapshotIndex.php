@@ -3,6 +3,7 @@
 namespace App\Services\Snapshot;
 
 use Config\Snapshot as SnapshotConfig;
+use App\Services\CustomersList\FailureSubcategories;
 use Throwable;
 
 /**
@@ -62,14 +63,27 @@ final class SnapshotIndex
 
         $info = json_decode((string) @file_get_contents(self::infoPath($this->path($snapshot))), true);
 
-        return new SnapshotDuckDbEngine(
-            $snapshot,
-            $this->duckdb,
-            $this->path($snapshot),
-            // Only a fact verified for THIS version at build time; absent = the exact (slower) SQL.
-            is_array($info) && ($info['version'] ?? null) === $snapshot->id && ($info['contract_unique_numeric'] ?? false) === true,
-            is_array($info) && ($info['version'] ?? null) === $snapshot->id && ($info['failure_subcategory'] ?? false) === true,
-        );
+        $header = (string) ($snapshot->meta['header'] ?? '');
+	
+	$columns = $header !== ''
+		    ? explode($snapshot->delimiter(), $header)
+		        : [];
+	
+	$indexHasFailure = in_array(
+		    FailureSubcategories::COLUMN,
+		        $columns,
+			    true
+	);
+	
+	return new SnapshotDuckDbEngine(
+		    $snapshot,
+		        $this->duckdb,
+			    $this->path($snapshot),
+			        is_array($info)
+				        && ($info['version'] ?? null) === $snapshot->id
+					        && ($info['contract_unique_numeric'] ?? false) === true,
+						    $indexHasFailure,
+	);
     }
 
     /** Build facts published next to the index (written before it, read by engine()). */
